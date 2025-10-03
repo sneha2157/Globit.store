@@ -1,0 +1,66 @@
+.admin-dashboard {
+    padding-top: 2rem;
+}
+
+.admin-layout {
+    display: flex;
+    gap: 2rem;
+}
+
+.admin-menu {
+    flex: 1;
+    max-width: 250px;
+}
+
+.admin-content {
+    flex: 3;
+}
+
+.list-group-item {
+    display: block;
+    width: 100%;
+    padding: 0.75rem 1.25rem;
+    margin-bottom: -1px;
+    background-color: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.125);
+    text-decoration: none;
+    color: #212529;
+}
+
+.list-group-item.active {
+    z-index: 2;
+    color: #fff;
+    background-color: var(--deep-orange);
+    border-color: var(--deep-orange);
+}
+
+.list-group-item:hover {
+    background-color: #f8f9fa;
+}
+
+.list-group-item-action {
+    cursor: pointer;
+}
+
+.table {
+    width: 100%;
+    margin-bottom: 1rem;
+    color: #212529;
+    border-collapse: collapse;
+}
+
+.table th,
+.table td {
+    padding: 0.75rem;
+    vertical-align: top;
+    border-top: 1px solid #dee2e6;
+}
+
+.table thead th {
+    vertical-align: bottom;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.table-striped tbody tr:nth-of-type(odd) {
+    background-color: rgba(0, 0, 0, 0.05);
+}
