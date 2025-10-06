@@ -1,13 +1,13 @@
-const express = require('express');
+import express from 'express';
 const router = express.Router();
-const {
+import {
   getCategories,
   getCategoryById,
   createCategory,
   updateCategory,
   deleteCategory,
-} = require('../controllers/adminCategoryController.js');
-const { protect, admin } = require('../middleware/authMiddleware.js');
+} from '../controllers/adminCategoryController.js';
+import { protect, admin } from '../middleware/authMiddleware.js';
 
 router.route('/').get(protect, admin, getCategories).post(protect, admin, createCategory);
 router
@@ -16,4 +16,4 @@ router
   .put(protect, admin, updateCategory)
   .delete(protect, admin, deleteCategory);
 
-module.exports = router;
+export default router;

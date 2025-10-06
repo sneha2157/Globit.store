@@ -1,15 +1,13 @@
-const express = require('express');
+import express from 'express';
 const router = express.Router();
-const Order = require('../models/orderModel');
-const { protect, admin } = require('../middleware/authMiddleware');
+import { getAdminOrders } from '../controllers/orderController.js';
+import Order from '../models/orderModel.js';
+import { protect, admin } from '../middleware/authMiddleware.js';
 
-// @desc    Get all orders
+// @desc    Get all orders with filtering
 // @route   GET /api/admin/orders
 // @access  Private/Admin
-router.get('/', protect, admin, async (req, res) => {
-  const orders = await Order.find({}).populate('user', 'id name');
-  res.json(orders);
-});
+router.route('/').get(protect, admin, getAdminOrders);
 
 // @desc    Get order by ID
 // @route   GET /api/admin/orders/:id
@@ -56,4 +54,4 @@ router.delete('/:id', protect, admin, async (req, res) => {
     }
 });
 
-module.exports = router;
+export default router;

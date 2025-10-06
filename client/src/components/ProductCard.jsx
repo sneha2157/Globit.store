@@ -16,7 +16,11 @@ const ProductCard = ({ product }) => {
     <Link to={`/product/${product._id}`} className='product-card card'>
       {product.specialTag && <div className="product-badge">{product.specialTag}</div>}
       <div className="product-image">
-        <img src={`http://localhost:5000${product.images[0]}`} alt={product.name} />
+        {product.images && product.images.length > 0 ? (
+          <img src={`http://localhost:5000${product.images[0]}`} alt={product.name} />
+        ) : (
+          <img src="/placeholder.jpg" alt={product.name} />
+        )}
       </div>
       <div className="product-content">
         <div className="product-header">
@@ -42,4 +46,3 @@ const ProductCard = ({ product }) => {
 };
 
 export default ProductCard;
-

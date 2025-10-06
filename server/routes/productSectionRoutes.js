@@ -1,14 +1,14 @@
-const express = require('express');
+import express from 'express';
 const router = express.Router();
-const {
+import {
   getProductSectionsAdmin,
   getProductSectionsPublic,
   createProductSection,
   updateProductSection,
   deleteProductSection,
   manageProductInSection,
-} = require('../controllers/productSectionController.js');
-const { protect, admin } = require('../middleware/authMiddleware.js');
+} from '../controllers/productSectionController.js';
+import { protect, admin } from '../middleware/authMiddleware.js';
 
 // @desc    Get all product sections for public display
 // @route   GET /api/product-sections
@@ -34,4 +34,4 @@ router
 // @route   PUT /api/product-sections/:id/products
 router.route('/:id/products').put(protect, admin, manageProductInSection);
 
-module.exports = router;
+export default router;

@@ -1,7 +1,7 @@
-const express = require('express');
+import express from 'express';
 const router = express.Router();
-const User = require('../models/userModel');
-const generateToken = require('../utils/generateToken');
+import User from '../models/userModel.js';
+import generateToken from '../utils/generateToken.js';
 
 // @desc    Auth admin & get token
 // @route   POST /api/admin/login
@@ -55,4 +55,4 @@ router.post('/verify-2fa', async (req, res) => {
   }
 });
 
-module.exports = router;
+export default router;

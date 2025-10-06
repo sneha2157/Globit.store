@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 // Force reload comment
 const orderSchema = mongoose.Schema(
@@ -14,6 +14,7 @@ const orderSchema = mongoose.Schema(
         qty: { type: Number, required: true },
         image: { type: String, required: true },
         price: { type: Number, required: true },
+        category: { type: String }, // Added category field
         product: {
           type: mongoose.Schema.Types.ObjectId,
           required: true,
@@ -38,6 +39,9 @@ const orderSchema = mongoose.Schema(
       type: String,
       required: true,
     },
+    razorpayOrderId: {
+      type: String,
+    },
     razorpay: {
       orderId: String,
       paymentId: String,
@@ -48,6 +52,11 @@ const orderSchema = mongoose.Schema(
       status: { type: String },
       update_time: { type: String },
       email_address: { type: String },
+    },
+    itemsPrice: {
+      type: Number,
+      required: true,
+      default: 0.0,
     },
     taxPrice: {
       type: Number,
@@ -80,6 +89,28 @@ const orderSchema = mongoose.Schema(
     deliveredAt: {
       type: Date,
     },
+    status: {
+      type: String,
+      enum: ["pending", "confirmed", "shipped", "delivered", "cancelled"],
+      default: "pending",
+    },
+    cancellationReason: String,
+    cancelledAt: Date,
+    cancelledBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    refundStatus: {
+      type: String,
+      enum: ["none", "pending", "completed", "failed"],
+      default: "none",
+    },
+    adminCancelNote: String,
+    history: [
+      {
+        status: String,
+        note: String,
+        by: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+        at: { type: Date, default: Date.now },
+      },
+    ],
   },
   {
     timestamps: true,
@@ -88,4 +119,4 @@ const orderSchema = mongoose.Schema(
 
 const Order = mongoose.model('Order', orderSchema);
 
-module.exports = Order;
+export default Order;

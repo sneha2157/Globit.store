@@ -1,7 +1,7 @@
-const express = require('express');
+import express from 'express';
 const router = express.Router();
-const User = require('../models/userModel');
-const { protect, admin } = require('../middleware/authMiddleware');
+import User from '../models/userModel.js';
+import { protect, admin } from '../middleware/authMiddleware.js';
 
 // @desc    Fetch all users
 // @route   GET /api/admin/users
@@ -113,4 +113,4 @@ router.put('/:id', protect, admin, async (req, res) => {
 
 
 
-module.exports = router;
+export default router;

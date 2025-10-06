@@ -1,11 +1,11 @@
-const express = require('express');
+import express from 'express';
 const router = express.Router();
-const {
+import {
   getHomePageContent,
   updateHomePageContent,
-} = require('../controllers/homePageContentController.js');
-const { protect, admin } = require('../middleware/authMiddleware.js');
+} from '../controllers/homePageContentController.js';
+import { protect, admin } from '../middleware/authMiddleware.js';
 
 router.route('/').get(getHomePageContent).put(protect, admin, updateHomePageContent);
 
-module.exports = router;
+export default router;

@@ -1,8 +1,8 @@
-const express = require('express');
+import express from 'express';
 const router = express.Router();
-const User = require('../models/userModel.js');
-const generateToken = require('../utils/generateToken.js');
-const { protect } = require('../middleware/authMiddleware.js');
+import User from '../models/userModel.js';
+import generateToken from '../utils/generateToken.js';
+import { protect } from '../middleware/authMiddleware.js';
 
 // @desc    Register a new user
 // @route   POST /api/users/register
@@ -181,4 +181,4 @@ router.post('/seed', async (req, res) => {
     res.status(201).json(createdUser);
 });
 
-module.exports = router;
+export default router;

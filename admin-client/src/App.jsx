@@ -1,4 +1,6 @@
 import { Routes, Route } from "react-router-dom";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Login from "./pages/Login";
@@ -8,10 +10,12 @@ import Orders from "./pages/Orders";
 import Users from "./pages/Users";
 import HeroSliderManagement from "./pages/HeroSliderManagement";
 import CategoryManagement from "./pages/CategoryManagement";
-import HeaderManagement from "./pages/HeaderManagement";
 import ContactManagement from './pages/ContactManagement';
 import HomepageContentManagement from './pages/HomepageContentManagement';
 import ProductSectionManagement from './pages/ProductSectionManagement';
+import AdminCancellationListPage from './pages/AdminCancellationListPage';
+
+
 import { ErrorBoundary } from "react-error-boundary";
 
 function ErrorFallback({ error, resetErrorBoundary }) {
@@ -45,10 +49,14 @@ export default function App() {
             <Route path="/contact" element={<ContactManagement />} />
             <Route path="/homepage-content" element={<HomepageContentManagement />} />
             <Route path="/product-sections" element={<ProductSectionManagement />} />
-            <Route path="/headers" element={<HeaderManagement />} />
+            <Route path="/cancellations" element={<AdminCancellationListPage />} />
+
+
+
           </Route>
         </Route>
       </Routes>
+      <ToastContainer />
     </ErrorBoundary>
   );
 }

@@ -1,9 +1,9 @@
-const express = require('express');
+import express from 'express';
 const router = express.Router();
-const { protect, admin } = require('../middleware/authMiddleware');
-const Product = require('../models/productModel');
-const Order = require('../models/orderModel');
-const User = require('../models/userModel');
+import { protect, admin } from '../middleware/authMiddleware.js';
+import Product from '../models/productModel.js';
+import Order from '../models/orderModel.js';
+import User from '../models/userModel.js';
 
 // @desc    Get admin dashboard stats
 // @route   GET /api/admin/dashboard
@@ -33,4 +33,4 @@ router.get('/', protect, admin, async (req, res) => {
   }
 });
 
-module.exports = router;
+export default router;

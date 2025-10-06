@@ -1,5 +1,5 @@
-const Razorpay = require('razorpay');
-const dotenv = require('dotenv');
+import Razorpay from 'razorpay';
+import dotenv from 'dotenv';
 
 dotenv.config();
 
@@ -8,4 +8,4 @@ const razorpayInstance = new Razorpay({
   key_secret: process.env.RAZORPAY_KEY_SECRET,
 });
 
-module.exports = razorpayInstance;
+export default razorpayInstance;

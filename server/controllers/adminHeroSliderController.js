@@ -1,5 +1,5 @@
-const asyncHandler = require('express-async-handler');
-const HeroSlide = require('../models/heroSlideModel.js');
+import asyncHandler from 'express-async-handler';
+import HeroSlide from '../models/heroSlideModel.js';
 
 // @desc    Fetch all hero slides
 // @route   GET /api/admin/hero-slides
@@ -27,7 +27,7 @@ const getHeroSlideById = asyncHandler(async (req, res) => {
 // @route   POST /api/admin/hero-slides
 // @access  Private/Admin
 const createHeroSlide = asyncHandler(async (req, res) => {
-  const { title, subtitle, link } = req.body;
+  const { link, page, featured } = req.body;
   const imageUrl = req.file ? `/${req.file.path.replace(/\\/g, '/')}` : '';
 
   if (!imageUrl) {
@@ -36,10 +36,10 @@ const createHeroSlide = asyncHandler(async (req, res) => {
   }
 
   const heroSlide = new HeroSlide({
-    title,
-    subtitle,
     link,
     imageUrl,
+    page,
+    featured: featured === 'true',
   });
 
   const createdHeroSlide = await heroSlide.save();
@@ -50,15 +50,15 @@ const createHeroSlide = asyncHandler(async (req, res) => {
 // @route   PUT /api/admin/hero-slides/:id
 // @access  Private/Admin
 const updateHeroSlide = asyncHandler(async (req, res) => {
-  const { title, subtitle, link, imageUrl: existingImageUrl } = req.body;
+  const { link, imageUrl: existingImageUrl, page, featured } = req.body;
 
   const heroSlide = await HeroSlide.findById(req.params.id);
 
   if (heroSlide) {
-    heroSlide.title = title || heroSlide.title;
-    heroSlide.subtitle = subtitle || heroSlide.subtitle;
     heroSlide.link = link || heroSlide.link;
-    
+    heroSlide.page = page || heroSlide.page;
+    heroSlide.featured = featured === 'true';
+
     if (req.file) {
       heroSlide.imageUrl = `/${req.file.path.replace(/\\/g, '/')}`;
     } else {
@@ -88,10 +88,29 @@ const deleteHeroSlide = asyncHandler(async (req, res) => {
   }
 });
 
-module.exports = {
+// @desc    Get slides by page
+// @route   GET /api/hero-slides/page/:page
+// @access  Public
+const getSlidesByPage = asyncHandler(async (req, res) => {
+  const slides = await HeroSlide.find({ page: req.params.page });
+  res.json(slides);
+});
+
+// @desc    Get featured slides
+// @route   GET /api/hero-slides/featured
+// @access  Public
+const getFeaturedSlides = asyncHandler(async (req, res) => {
+  const slides = await HeroSlide.find({ featured: true });
+  res.json(slides);
+});
+
+
+export {
   getHeroSlides,
   getHeroSlideById,
   createHeroSlide,
   updateHeroSlide,
   deleteHeroSlide,
+  getSlidesByPage,
+  getFeaturedSlides,
 };

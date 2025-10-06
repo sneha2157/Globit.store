@@ -1,15 +1,15 @@
-const express = require('express');
+import express from 'express';
 const router = express.Router();
-const {
+import {
   getHeroSlides,
   getHeroSlideById,
   createHeroSlide,
   updateHeroSlide,
   deleteHeroSlide,
-} = require('../controllers/adminHeroSliderController.js');
-const { protect, admin } = require('../middleware/authMiddleware.js');
+} from '../controllers/adminHeroSliderController.js';
+import { protect, admin } from '../middleware/authMiddleware.js';
 
-const heroUpload = require('../middleware/heroUploadMiddleware.js');
+import heroUpload from '../middleware/heroUploadMiddleware.js';
 
 router.route('/').get(getHeroSlides).post(protect, admin, heroUpload, createHeroSlide);
 router
@@ -18,4 +18,4 @@ router
   .put(protect, admin, heroUpload, updateHeroSlide)
   .delete(protect, admin, deleteHeroSlide);
 
-module.exports = router;
+export default router;

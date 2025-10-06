@@ -1,5 +1,5 @@
-const asyncHandler = require('express-async-handler');
-const ContactDetails = require('../models/contactDetailsModel.js');
+import asyncHandler from 'express-async-handler';
+import ContactDetails from '../models/contactDetailsModel.js';
 
 // @desc    Get contact details (or create if they don't exist)
 // @route   GET /api/contact-details
@@ -31,4 +31,4 @@ const updateContactDetails = asyncHandler(async (req, res) => {
   }
 });
 
-module.exports = { getContactDetails, updateContactDetails };
+export { getContactDetails, updateContactDetails };

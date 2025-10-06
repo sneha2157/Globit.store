@@ -1,6 +1,6 @@
-const express = require('express');
+import express from 'express';
 const router = express.Router();
-const { protect, admin } = require('../middleware/authMiddleware');
+import { protect, admin } from '../middleware/authMiddleware.js';
 
 // @desc    Fetch reports
 // @route   GET /api/admin/reports
@@ -20,4 +20,4 @@ router.get('/', protect, admin, async (req, res) => {
   });
 });
 
-module.exports = router;
+export default router;

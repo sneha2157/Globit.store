@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import axios from '../api/axios';
 import { useUser } from '../context/UserProvider';
+import OrderCard from '../components/OrderCard';
 
 const OrderHistoryPage = () => {
   const [orders, setOrders] = useState([]);
@@ -32,41 +32,26 @@ const OrderHistoryPage = () => {
   }, [userInfo]);
 
   return (
-    <div className="container section">
-      <h2 className="section-title">My Orders</h2>
+    <div className="container mx-auto px-4 py-8 min-h-screen">
+      <h1 className="text-3xl font-bold text-gray-800 mb-6">My Orders</h1>
       {loading ? (
         <p>Loading...</p>
       ) : error ? (
-        <p style={{color: 'red'}}>{error}</p>
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
+          <strong className="font-bold">Error: </strong>
+          <span className="block sm:inline">{error}</span>
+        </div>
       ) : orders.length === 0 ? (
-        <p>You have no orders.</p>
+        <div className="bg-blue-100 border-t border-b border-blue-500 text-blue-700 px-4 py-3" role="alert">
+          <p className="font-bold">No Orders</p>
+          <p className="text-sm">You have not placed any orders yet.</p>
+        </div>
       ) : (
-        <table className="table table-striped">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>DATE</th>
-              <th>TOTAL</th>
-              <th>PAID</th>
-              <th>DELIVERED</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {orders.map(order => (
-              <tr key={order._id}>
-                <td>{order._id}</td>
-                <td>{order.createdAt.substring(0, 10)}</td>
-                <td>₹{order.totalPrice}</td>
-                <td>{order.isPaid ? order.paidAt.substring(0, 10) : <i className='fas fa-times' style={{color: 'red'}}></i>}</td>
-                <td>{order.isDelivered ? order.deliveredAt.substring(0, 10) : <i className='fas fa-times' style={{color: 'red'}}></i>}</td>
-                <td>
-                  <Link to={`/order-detail/${order._id}`}>Details</Link>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {orders.map(order => (
+            <OrderCard key={order._id} order={order} />
+          ))}
+        </div>
       )}
     </div>
   );

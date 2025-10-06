@@ -1,13 +1,52 @@
-const express = require('express');
+import express from 'express';
 const router = express.Router();
-const Product = require('../models/productModel.js');
-const { protect, admin } = require('../middleware/authMiddleware.js');
+import Product from '../models/productModel.js';
+import { protect, admin } from '../middleware/authMiddleware.js';
 
 // @desc    Fetch all products
 // @route   GET /api/products
 // @access  Public
 router.get('/', async (req, res) => {
-  const products = await Product.find({});
+  try {
+    const pageSize = 10;
+    const page = Number(req.query.pageNumber) || 1;
+
+    const keyword = req.query.keyword
+      ? {
+          name: {
+            $regex: req.query.keyword,
+            $options: 'i',
+          },
+        }
+      : {};
+
+    const category = req.query.category
+      ? {
+          category: req.query.category,
+        }
+      : {};
+
+    const count = await Product.countDocuments({ ...keyword, ...category });
+    const products = await Product.find({ ...keyword, ...category })
+      .limit(pageSize)
+      .skip(pageSize * (page - 1));
+
+    res.json({ products, page, pages: Math.ceil(count / pageSize) });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// @desc    Fetch products by IDs
+// @route   GET /api/products/byIds
+// @access  Public
+router.get('/byIds', async (req, res) => {
+  const { ids } = req.query;
+  if (!ids) {
+    return res.status(400).json({ message: 'Product IDs are required' });
+  }
+  const productIds = ids.split(',');
+  const products = await Product.find({ '_id': { $in: productIds } });
   res.json(products);
 });
 
@@ -65,4 +104,4 @@ router.post('/:id/reviews', protect, async (req, res) => {
   }
 });
 
-module.exports = router;
+export default router;

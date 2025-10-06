@@ -1,5 +1,5 @@
-const asyncHandler = require('express-async-handler');
-const HomePageContent = require('../models/homePageContentModel.js');
+import asyncHandler from 'express-async-handler';
+import HomePageContent from '../models/homePageContentModel.js';
 
 // @desc    Get homepage content
 // @route   GET /api/homepage-content
@@ -25,4 +25,4 @@ const updateHomePageContent = asyncHandler(async (req, res) => {
   res.json(updatedContent);
 });
 
-module.exports = { getHomePageContent, updateHomePageContent };
+export { getHomePageContent, updateHomePageContent };

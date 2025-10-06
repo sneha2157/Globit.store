@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from '../api/axios';
-import { useUser } from '../context/UserProvider';
+import { useSelector } from 'react-redux';
 
 const PaymentPage = () => {
   const { orderId } = useParams();
   const navigate = useNavigate();
-  const { userInfo } = useUser();
+  const { userInfo } = useSelector((state) => state.auth);
 
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -26,20 +26,19 @@ const PaymentPage = () => {
     const fetchOrderAndKey = async () => {
       setLoading(true);
       try {
-        let currentOrder = null;
-        let currentRazorpayOrderId = null;
+        const storedPendingOrder = localStorage.getItem('pendingOrder');
+        const storedRazorpayOrderId = localStorage.getItem('razorpayOrderId');
 
-        if (storedPendingOrder && storedRazorpayOrderId) {
-          currentOrder = JSON.parse(storedPendingOrder);
-          currentRazorpayOrderId = storedRazorpayOrderId;
-          setOrder(currentOrder);
-        } else {
-          // Fallback to fetching from API if not in localStorage (e.g., direct access to /payment/:orderId)
-          const { data: orderData } = await axios.get(`/api/orders/${orderId}`);
-          setOrder(orderData);
-          currentOrder = orderData;
-          currentRazorpayOrderId = orderData.razorpay.orderId; // Assuming orderData has this if fetched
+        if (!storedPendingOrder || !storedRazorpayOrderId) {
+          setError('No pending order found. Please try placing your order again.');
+          setLoading(false);
+          navigate('/cart'); // Redirect to cart or an error page
+          return;
         }
+
+        const currentOrder = JSON.parse(storedPendingOrder);
+        const currentRazorpayOrderId = storedRazorpayOrderId;
+        setOrder(currentOrder);
 
         // Fetch Razorpay Key
         const { data: { keyId } } = await axios.get('/api/config/razorpay');
@@ -98,7 +97,7 @@ const PaymentPage = () => {
           localStorage.removeItem('razorpayOrderId');
           localStorage.removeItem('shippingAddress');
           localStorage.removeItem('paymentMethod');
-          navigate(`/order/${data._id}`);
+          navigate(`/order/confirmation/${data._id}`);
         } catch (error) {
           const transactionDetails = {
             orderId: orderId,
@@ -115,23 +114,22 @@ const PaymentPage = () => {
       theme: {
         color: '#3399cc',
       },
+      modal: {
+        ondismiss: function() {
+          console.log('Razorpay modal dismissed. Checking pending order...');
+          console.log('Pending order in localStorage:', localStorage.getItem('pendingOrder'));
+          if (localStorage.getItem('pendingOrder')) {
+            const transactionDetails = {
+              orderId: orderId,
+              message: 'Payment window closed by user.',
+            };
+            navigate('/transaction-failed', { state: { transactionDetails } });
+          }
+        }
+      }
     };
 
     const rzp = new window.Razorpay(options);
-
-    rzp.on('modal.close', () => {
-      // Check if payment was successful or not
-      // If order.isPaid is false, it means payment was not successful
-      // We can't rely on order.isPaid here as the order is not yet created in DB
-      // Instead, we check if the pendingOrder is still in localStorage
-      if (localStorage.getItem('pendingOrder')) {
-        const transactionDetails = {
-          orderId: orderId,
-          message: 'Payment window closed by user.',
-        };
-        navigate('/transaction-failed', { state: { transactionDetails } });
-      }
-    });
 
     rzp.open();
   };
@@ -153,7 +151,7 @@ const PaymentPage = () => {
       <h2 className="section-title">Confirm & Pay</h2>
       <div className="order-summary">
         <h3>Order Summary</h3>
-        <p><strong>Order ID:</strong> {order._id}</p>
+        <p><strong>Order ID:</strong> {orderId}</p>
         <p><strong>Total Amount:</strong> ₹{order.totalPrice.toFixed(2)}</p>
         <p><strong>Payment Method:</strong> {order.paymentMethod}</p>
       </div>

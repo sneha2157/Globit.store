@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const contactDetailsSchema = new mongoose.Schema(
   {
@@ -31,4 +31,4 @@ const contactDetailsSchema = new mongoose.Schema(
 
 const ContactDetails = mongoose.model('ContactDetails', contactDetailsSchema);
 
-module.exports = ContactDetails;
+export default ContactDetails;

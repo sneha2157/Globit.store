@@ -1,8 +1,8 @@
-const express = require('express');
+import express from 'express';
 const router = express.Router();
-const Product = require('../models/productModel');
-const { protect, admin } = require('../middleware/authMiddleware');
-const upload = require('../middleware/uploadMiddleware');
+import Product from '../models/productModel.js';
+import { protect, admin } from '../middleware/authMiddleware.js';
+import upload from '../middleware/uploadMiddleware.js';
 
 // @desc    Fetch all products
 // @route   GET /api/admin/products
@@ -16,7 +16,7 @@ router.get('/', protect, admin, async (req, res) => {
 // @route   POST /api/admin/products
 // @access  Private/Admin
 router.post('/', protect, admin, upload, async (req, res) => {
-  const { name, price, originalPrice, specialTag, countInStock, description, policy } = req.body;
+  const { name, price, originalPrice, specialTag, countInStock, description, policy, category } = req.body;
 
   const images = req.files.images ? req.files.images.map(file => '/' + file.path.replace(/\\/g, '/')) : [];
   const video = req.files.video ? '/' + req.files.video[0].path.replace(/\\/g, '/') : '';
@@ -31,6 +31,7 @@ router.post('/', protect, admin, upload, async (req, res) => {
     countInStock,
     description,
     policy,
+    category,
   });
 
   try {
@@ -45,7 +46,7 @@ router.post('/', protect, admin, upload, async (req, res) => {
 // @route   PUT /api/admin/products/:id
 // @access  Private/Admin
 router.put('/:id', protect, admin, upload, async (req, res) => {
-  const { name, price, originalPrice, specialTag, countInStock, description, policy } = req.body;
+  const { name, price, originalPrice, specialTag, countInStock, description, policy, category } = req.body;
 
   try {
     const product = await Product.findById(req.params.id);
@@ -58,6 +59,7 @@ router.put('/:id', protect, admin, upload, async (req, res) => {
       product.countInStock = countInStock !== undefined ? countInStock : product.countInStock;
       product.description = description !== undefined ? description : product.description;
       product.policy = policy !== undefined ? policy : product.policy;
+      product.category = category !== undefined ? category : product.category;
 
       if (req.files.images) {
         product.images = req.files.images.map(file => '/' + file.path.replace(/\\/g, '/'));
@@ -95,4 +97,4 @@ router.delete('/:id', protect, admin, async (req, res) => {
   }
 });
 
-module.exports = router;
+export default router;

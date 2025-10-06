@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const reviewSchema = mongoose.Schema(
   {
@@ -19,6 +19,7 @@ const reviewSchema = mongoose.Schema(
 const productSchema = mongoose.Schema(
   {
     name: { type: String, required: true },
+    category: { type: String, required: true, default: "Home Decor" },
     images: [{ type: String, required: true }],
     video: { type: String },
     description: { type: String, required: true },
@@ -38,4 +39,4 @@ const productSchema = mongoose.Schema(
 
 const Product = mongoose.model('Product', productSchema);
 
-module.exports = Product;
+export default Product;

@@ -1,5 +1,5 @@
-const asyncHandler = require('express-async-handler');
-const ProductSection = require('../models/productSectionModel.js');
+import asyncHandler from 'express-async-handler';
+import ProductSection from '../models/productSectionModel.js';
 
 // @desc    Get all product sections (for admin)
 // @route   GET /api/admin/product-sections
@@ -21,8 +21,8 @@ const getProductSectionsPublic = asyncHandler(async (req, res) => {
 // @route   POST /api/admin/product-sections
 // @access  Private/Admin
 const createProductSection = asyncHandler(async (req, res) => {
-  const { title } = req.body;
-  const section = new ProductSection({ title });
+  const { title, pages } = req.body;
+  const section = new ProductSection({ title, pages });
   const createdSection = await section.save();
   res.status(201).json(createdSection);
 });
@@ -34,6 +34,7 @@ const updateProductSection = asyncHandler(async (req, res) => {
   const section = await ProductSection.findById(req.params.id);
   if (section) {
     section.title = req.body.title || section.title;
+    section.pages = req.body.pages !== undefined ? req.body.pages : section.pages;
     const updatedSection = await section.save();
     res.json(updatedSection);
   } else {
@@ -80,7 +81,7 @@ const manageProductInSection = asyncHandler(async (req, res) => {
   }
 });
 
-module.exports = {
+export {
   getProductSectionsAdmin,
   getProductSectionsPublic,
   createProductSection,

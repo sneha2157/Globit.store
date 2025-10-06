@@ -1,6 +1,6 @@
-const express = require('express');
+import express from 'express';
 const router = express.Router();
-const { protect, admin } = require('../middleware/authMiddleware');
+import { protect, admin } from '../middleware/authMiddleware.js';
 // const GiftCard = require('../models/giftCardModel'); // Assuming you have a GiftCard model
 
 // @desc    Fetch all gift cards
@@ -14,4 +14,4 @@ router.get('/', protect, admin, async (req, res) => {
   ]);
 });
 
-module.exports = router;
+export default router;

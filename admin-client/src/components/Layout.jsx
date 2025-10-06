@@ -11,7 +11,7 @@ export default function Layout() {
       <Sidebar isSidebarOpen={isSidebarOpen} setIsSidebarOpen={setIsSidebarOpen} />
       <div className="flex-1 flex flex-col">
         <Topbar setIsSidebarOpen={setIsSidebarOpen} />
-        <main className="flex-1 bg-gray-50 dark:bg-gray-950 min-h-screen transition-colors">
+        <main className="flex-1 min-h-screen transition-colors">
           <Outlet />
         </main>
       </div>

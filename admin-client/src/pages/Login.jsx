@@ -11,10 +11,11 @@ export default function Login() {
   const [error, setError] = useState(null);
   const navigate = useNavigate();
 
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const emailRegex = /^[\w-\.]{1,}@([\w-]+\.)+[\w-]{2,4}$/;
     if (!emailRegex.test(email)) {
-      setError('Please enter a valid email address');
+      setError("Please enter a valid email address");
       return;
     }
     try {

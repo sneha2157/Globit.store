@@ -37,8 +37,17 @@ const PlaceOrderPage = () => {
   const placeOrderHandler = async () => {
     try {
       setLoading(true);
+      const mappedOrderItems = cartItems.map((item) => ({
+        name: item.name,
+        qty: item.qty,
+        image: item.images[0], // Assuming images is an array and we take the first one
+        price: item.price,
+        product: item._id, // This is the crucial part
+        category: item.category, // Include category
+      }));
+
       const order = {
-        orderItems: cartItems,
+        orderItems: mappedOrderItems,
         shippingAddress,
         paymentMethod,
         itemsPrice,
@@ -47,19 +56,30 @@ const PlaceOrderPage = () => {
         totalPrice,
       };
 
-      const { data: { razorpayOrderId } } = await api.post('/api/orders', order);
-      setLoading(false);
-
       if (paymentMethod === 'Cash on Delivery') {
         // For COD, the order is already created on the backend
+        const { data } = await api.post('/api/orders', order); // Create order for COD
         clearCart();
         localStorage.removeItem('shippingAddress');
         localStorage.removeItem('paymentMethod');
-        navigate(`/order/${razorpayOrderId}`); // Assuming razorpayOrderId here is actually the created order ID for COD
+        navigate(`/order/confirmation/${data._id}`); // Use data._id and correct route
       } else {
-        // For online payment, store order details and navigate to payment page
-        localStorage.setItem('pendingOrder', JSON.stringify(order));
+        // For online payment, first create a pending order in DB
+        const { data: pendingOrderData } = await api.post('/api/orders', { ...order, isPaid: false });
+
+        // Then create Razorpay order, linking it to the pending order
+        const { data: { razorpayOrderId } } = await api.post('/api/orders/create-razorpay-order', {
+          totalPrice,
+          orderId: pendingOrderData._id, // Pass the Mongoose order ID
+        });
+
+        // Store pending order details and Razorpay order ID
+        localStorage.setItem('pendingOrder', JSON.stringify({ ...order, _id: pendingOrderData._id, razorpayOrderId }));
+        console.log('Pending order set in localStorage:', localStorage.getItem('pendingOrder'));
         localStorage.setItem('razorpayOrderId', razorpayOrderId);
+
+        console.log('Navigating to payment with Razorpay Order ID:', razorpayOrderId);
+        // Navigate to payment page
         navigate(`/payment/${razorpayOrderId}`);
       }
     } catch (err) {

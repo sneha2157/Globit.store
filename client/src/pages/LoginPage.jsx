@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { useUser } from '../context/UserProvider';
+import { useDispatch, useSelector } from 'react-redux';
+import { setCredentials } from '../slices/authSlice';
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const navigate = useNavigate();
-  const { login, userInfo } = useUser();
+  const dispatch = useDispatch();
+
+  const { userInfo } = useSelector((state) => state.auth);
 
   useEffect(() => {
     if (userInfo) {
@@ -36,7 +39,7 @@ const LoginPage = () => {
         config
       );
 
-      login(data);
+      dispatch(setCredentials(data));
       navigate('/');
     } catch (err) {
       setError(err.response && err.response.data.message ? err.response.data.message : err.message);

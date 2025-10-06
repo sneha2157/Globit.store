@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useSelector } from 'react-redux';
+import { saveAs } from 'file-saver';
 
 const OrderDetail = () => {
   const { id: orderId } = useParams();
@@ -41,9 +42,25 @@ const OrderDetail = () => {
     }
   }, [orderId, userInfo]);
 
-  const handleCancelOrder = async () => {
-    // Implement cancel order logic here
-    console.log('Order cancelled');
+  const handleDownloadInvoice = async () => {
+    try {
+      const config = {
+        headers: {
+          Authorization: `Bearer ${userInfo.token}`,
+        },
+        responseType: 'blob',
+      };
+      const { data } = await axios.get(`/api/documents/invoice/${orderId}`, config);
+      saveAs(data, `invoice-${orderId}.pdf`);
+    } catch (err) {
+      alert('Error downloading invoice');
+    }
+  };
+
+  const navigate = useNavigate(); // Need to import useNavigate
+
+  const handleCancelOrder = () => {
+    navigate(`/orders/${orderId}/cancel`);
   };
 
   const handleReturnOrExchange = () => {
@@ -95,14 +112,14 @@ const OrderDetail = () => {
     return <div className="container mx-auto px-4 py-8">Order not found.</div>;
   }
 
-  const canCancel = order.status === 'Pending';
-  const canReturn = order.status === 'Delivered';
+  const canCancel = order.status === 'pending' || order.status === 'confirmed';
+  const canReturn = order.status === 'delivered'; // Assuming 'delivered' for return
 
   return (
     <div className="container mx-auto px-4 py-8">
       <h1 className="text-3xl font-bold mb-6">Order Details</h1>
       <div className="bg-white shadow-md rounded-lg p-6 mb-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           <div>
             <h2 className="text-xl font-semibold mb-2">Order ID</h2>
             <p>{order._id}</p>
@@ -114,6 +131,16 @@ const OrderDetail = () => {
           <div>
             <h2 className="text-xl font-semibold mb-2">Total Amount</h2>
             <p>₹{order.totalPrice.toFixed(2)}</p>
+          </div>
+          <div>
+            <h2 className="text-xl font-semibold mb-2">Order Status</h2>
+            <span className={`px-3 py-1 rounded-full text-sm font-semibold ${
+              order.status === 'cancelled' ? 'bg-red-100 text-red-800' :
+              order.status === 'delivered' ? 'bg-green-100 text-green-800' :
+              'bg-yellow-100 text-yellow-800'
+            }`}>
+              {order.status}
+            </span>
           </div>
         </div>
       </div>
@@ -145,10 +172,16 @@ const OrderDetail = () => {
           </div>
           <div className="bg-white shadow-md rounded-lg p-6">
             <h2 className="text-xl font-semibold mb-4">Actions</h2>
+            <button
+                onClick={handleDownloadInvoice}
+                className="w-full bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-indigo-700 transition duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50 mb-4"
+              >
+                Download Invoice
+              </button>
             {canCancel && (
               <button
                 onClick={handleCancelOrder}
-                className="w-full bg-red-500 text-white py-2 rounded-lg hover:bg-red-600 transition duration-200 mb-4"
+                className="w-full bg-red-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-red-700 transition duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50 mb-4"
               >
                 Cancel Order
               </button>
@@ -156,7 +189,7 @@ const OrderDetail = () => {
             {canReturn && (
               <button
                 onClick={handleReturnOrExchange}
-                className="w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 transition duration-200"
+                className="w-full bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50"
               >
                 Return / Exchange
               </button>

@@ -1,8 +1,8 @@
-const mongoose = require('mongoose');
-const dotenv = require('dotenv');
-const products = require('./data/products.js');
-const Product = require('./models/productModel.js');
-const connectDB = require('./config/db.js');
+import mongoose from 'mongoose';
+import dotenv from 'dotenv';
+import products from './data/products.js';
+import Product from './models/productModel.js';
+import connectDB from './config/db.js';
 
 dotenv.config();
 

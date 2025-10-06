@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const productSectionSchema = new mongoose.Schema(
   {
@@ -13,6 +13,11 @@ const productSectionSchema = new mongoose.Schema(
         ref: 'Product',
       },
     ],
+    pages: [
+      {
+        type: String,
+      },
+    ],
   },
   {
     timestamps: true,
@@ -21,4 +26,4 @@ const productSectionSchema = new mongoose.Schema(
 
 const ProductSection = mongoose.model('ProductSection', productSectionSchema);
 
-module.exports = ProductSection;
+export default ProductSection;

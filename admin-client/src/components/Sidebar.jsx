@@ -13,10 +13,10 @@ export default function Sidebar({ isSidebarOpen, setIsSidebarOpen }) {
     { name: "Users", icon: <FaUsers />, path: "/users" },
     { name: "Hero Slider", icon: <FaImages />, path: "/hero-slider" },
     { name: "Categories", icon: <FaTags />, path: "/categories" },
-    { name: "Headers", icon: <FaBoxOpen />, path: "/headers" },
     { name: "Contact Details", icon: <FaAddressBook />, path: "/contact" },
     { name: "Homepage", icon: <FaHome />, path: "/homepage-content" },
     { name: "Product Sections", icon: <FaStream />, path: "/product-sections" },
+    { name: "Cancellations", icon: <FaTimes />, path: "/cancellations" }, // Using FaTimes for cancellation icon
   ];
 
   // Close sidebar on route change on mobile

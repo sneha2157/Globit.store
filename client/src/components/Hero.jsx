@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import axios from '../api/axios';
 
 // Import Swiper React components
@@ -17,11 +17,21 @@ import { Navigation, Pagination, Autoplay, EffectFade } from 'swiper/modules';
 const Hero = () => {
   const [slides, setSlides] = useState([]);
   const [loading, setLoading] = useState(true);
+  const location = useLocation();
 
   useEffect(() => {
     const fetchSlides = async () => {
       try {
-        const { data } = await axios.get('/api/admin/hero-slides');
+        setLoading(true);
+        let endpoint = '/api/hero-slides/featured'; // Default to featured slides for homepage
+        const path = location.pathname;
+
+        if (path !== '/') {
+          const pageName = path.substring(1);
+          endpoint = `/api/hero-slides/page/${pageName}`;
+        }
+        
+        const { data } = await axios.get(endpoint);
         setSlides(data);
         setLoading(false);
       } catch (error) {
@@ -31,10 +41,14 @@ const Hero = () => {
     };
 
     fetchSlides();
-  }, []);
+  }, [location.pathname]);
 
   if (loading) {
     return <section className="hero-slider-container"><div className="container">Loading...</div></section>;
+  }
+
+  if (slides.length === 0) {
+    return null; // Don't render anything if there are no slides
   }
 
   return (
@@ -46,7 +60,7 @@ const Hero = () => {
         navigation={true}
         pagination={{ clickable: true }}
         autoplay={{ delay: 3000, disableOnInteraction: false }}
-        loop={true}
+        loop={slides.length > 1} // Only loop if there is more than one slide
         className="mySwiper"
       >
         {slides.map(slide => (

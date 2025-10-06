@@ -1,5 +1,5 @@
-const multer = require('multer');
-const path = require('path');
+import multer from 'multer';
+import path from 'path';
 
 // Set up storage engine
 const storage = multer.diskStorage({
@@ -33,4 +33,4 @@ const heroUpload = multer({
   }
 }).single('image'); // Expect a single file with fieldname 'image'
 
-module.exports = heroUpload;
+export default heroUpload;

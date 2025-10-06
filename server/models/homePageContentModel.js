@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const homePageContentSchema = new mongoose.Schema({
   productSectionHeading: {
@@ -18,4 +18,4 @@ HomePageContent.countDocuments({}).then(count => {
   }
 });
 
-module.exports = HomePageContent;
+export default HomePageContent;

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import axios from "../api/axios"; // Our configured axios instance
 
-export default function Products() {
+const Products = () => {
   const [products, setProducts] = useState([]);
   const [allSections, setAllSections] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -9,13 +9,20 @@ export default function Products() {
 
   // State for the form
   const [newProduct, setNewProduct] = useState({
-    name: "", price: "", originalPrice: "", specialTag: "",
+    name: "", category: "Home Decor", price: "", originalPrice: "", specialTag: "",
     countInStock: "", description: "", policy: "", images: [], video: null,
   });
   const [editingProduct, setEditingProduct] = useState(null);
   const [selectedSections, setSelectedSections] = useState([]);
   const [imagePreviews, setImagePreviews] = useState([]);
   const [videoPreview, setVideoPreview] = useState(null);
+  const [selectedPage, setSelectedPage] = useState('');
+
+  const pages = [
+    { _id: 'home', title: 'Home' },
+    { _id: 'home-decor', title: 'Home Decor' },
+    { _id: 'mobile-accessories', title: 'Mobile Accessories' },
+  ];
 
   const fetchData = async () => {
     try {
@@ -41,6 +48,7 @@ export default function Products() {
     setEditingProduct(product);
     setNewProduct({
       name: product.name,
+      category: product.category || "Home Decor",
       price: product.price,
       originalPrice: product.originalPrice || "",
       specialTag: product.specialTag || "",
@@ -56,6 +64,11 @@ export default function Products() {
     setSelectedSections(currentSections);
     setImagePreviews(product.images.map(img => `http://localhost:5000${img}`));
     setVideoPreview(product.video ? `http://localhost:5000${product.video}` : null);
+    // Also set the selected page if possible (assuming a product belongs to sections of a single page)
+    const section = allSections.find(s => s.products.some(p => p._id === product._id));
+    if (section && section.pages.length > 0) {
+      setSelectedPage(section.pages[0]);
+    }
   };
 
   const resetForm = () => {
@@ -67,6 +80,7 @@ export default function Products() {
     setSelectedSections([]);
     setImagePreviews([]);
     setVideoPreview(null);
+    setSelectedPage('');
   };
 
   const handleSubmitProduct = async (e) => {
@@ -134,14 +148,38 @@ export default function Products() {
         <h3 className="text-lg font-semibold">{editingProduct ? "Edit Product" : "Add New Product"}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <input type="text" placeholder="Name" value={newProduct.name} onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })} required className="border p-2 rounded" />
+          <select value={newProduct.category} onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value })} className="border p-2 rounded" required>
+            <option value="">Select Category</option>
+            <option value="Home Decor">Home Decor</option>
+            <option value="Mobile Accessories">Mobile Accessories</option>
+          </select>
           <input type="number" placeholder="Price" value={newProduct.price} onChange={(e) => setNewProduct({ ...newProduct, price: e.target.value })} required className="border p-2 rounded" />
           <input type="number" placeholder="Original Price" value={newProduct.originalPrice} onChange={(e) => setNewProduct({ ...newProduct, originalPrice: e.target.value })} className="border p-2 rounded" />
           <input type="text" placeholder="Special Tag" value={newProduct.specialTag} onChange={(e) => setNewProduct({ ...newProduct, specialTag: e.target.value })} className="border p-2 rounded" />
           <input type="number" placeholder="Stock" value={newProduct.countInStock} onChange={(e) => setNewProduct({ ...newProduct, countInStock: e.target.value })} required className="border p-2 rounded" />
           <div className="col-span-2">
+            <label className="block text-sm font-medium">Page</label>
+            <select
+              value={selectedPage}
+              onChange={(e) => setSelectedPage(e.target.value)}
+              className="border p-2 rounded w-full"
+            >
+              <option value="">Select a Page</option>
+              {pages.map(page => <option key={page._id} value={page._id}>{page.title}</option>)}
+            </select>
+          </div>
+          <div className="col-span-2">
             <label className="block text-sm font-medium">Product Sections</label>
-            <select multiple value={selectedSections} onChange={(e) => setSelectedSections(Array.from(e.target.selectedOptions, option => option.value))} className="border p-2 rounded w-full h-32">
-              {allSections.map(section => <option key={section._id} value={section._id}>{section.title}</option>)}
+            <select
+              multiple
+              value={selectedSections}
+              onChange={(e) => setSelectedSections(Array.from(e.target.selectedOptions, option => option.value))}
+              className="border p-2 rounded w-full h-32"
+              disabled={!selectedPage}
+            >
+              {allSections
+                .filter(section => section.pages.includes(selectedPage))
+                .map(section => <option key={section._id} value={section._id}>{section.title}</option>)}
             </select>
           </div>
           <textarea placeholder="Description" value={newProduct.description} onChange={(e) => setNewProduct({ ...newProduct, description: e.target.value })} className="border p-2 rounded col-span-2" />
@@ -170,6 +208,7 @@ export default function Products() {
               <tr>
                 <th className="px-4 py-2">Image</th>
                 <th className="px-4 py-2">Name</th>
+                <th className="px-4 py-2">Category</th>
                 <th className="px-4 py-2">Price</th>
                 <th className="px-4 py-2">Stock</th>
                 <th className="px-4 py-2">Sections</th>
@@ -183,6 +222,7 @@ export default function Products() {
                     {product.images && product.images.length > 0 ? <img src={`http://localhost:5000${product.images[0]}`} alt={product.name} className="w-16 h-16 object-cover rounded" /> : <div className="w-16 h-16 bg-gray-200 rounded" />}
                   </td>
                   <td className="px-4 py-2">{product.name}</td>
+                  <td className="px-4 py-2">{product.category}</td>
                   <td className="px-4 py-2">₹{product.price}</td>
                   <td className="px-4 py-2">{product.countInStock}</td>
                   <td className="px-4 py-2">{allSections.filter(s => s.products.some(p => p._id === product._id)).map(s => s.title).join(', ') || 'None'}</td>
@@ -199,3 +239,5 @@ export default function Products() {
     </div>
   );
 }
+
+export default Products;

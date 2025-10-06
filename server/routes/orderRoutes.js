@@ -1,90 +1,82 @@
-const express = require('express');
+import express from 'express';
 const router = express.Router();
-const Order = require('../models/orderModel.js');
-const { protect } = require('../middleware/authMiddleware.js');
-const razorpayInstance = require('../config/razorpay.js');
-const crypto = require('crypto');
+import { addOrderItems, getOrderById, updateOrderToPaid, updateOrderToDelivered, getMyOrders, getOrders, cancelOrder } from '../controllers/orderController.js';
+import { protect, admin } from '../middleware/authMiddleware.js';
+import razorpayInstance from '../config/razorpay.js';
+import crypto from 'crypto';
+import Order from '../models/orderModel.js';
 
 // @desc    Create new order
 // @route   POST /api/orders
 // @access  Private
-router.post('/', protect, async (req, res) => {
-  const { orderItems, shippingAddress, paymentMethod, itemsPrice, taxPrice, shippingPrice, totalPrice } = req.body;
-
-  if (orderItems && orderItems.length === 0) {
-    return res.status(400).json({ message: 'No order items' });
-  }
-
-  if (paymentMethod === 'Cash on Delivery') {
-    // Handle Cash on Delivery
-    const order = new Order({
-      user: req.user._id,
-      orderItems: orderItems.map(x => ({
-        name: x.name,
-        qty: x.qty,
-        image: (Array.isArray(x.images) && x.images.length > 0) ? x.images[0] : '/images/sample.jpg',
-        price: x.price,
-        product: x._id,
-      })),
-      shippingAddress,
-      paymentMethod,
-      itemsPrice,
-      taxPrice,
-      shippingPrice,
-      totalPrice,
-    });
-
-    const createdOrder = await order.save();
-    res.status(201).json(createdOrder);
-
-  } else {
-    // Handle Online Payment (Razorpay)
-    try {
-      const razorpayOrderOptions = {
-        amount: Number(totalPrice * 100), // amount in the smallest currency unit
-        currency: 'INR',
-        receipt: `receipt_order_${new Date().getTime()}`,
-      };
-
-      const razorpayOrder = await razorpayInstance.orders.create(razorpayOrderOptions);
-      res.status(201).json({ razorpayOrderId: razorpayOrder.id });
-
-    } catch (error) {
-      console.error('Razorpay order creation failed:', error);
-      res.status(500).json({ message: 'Failed to create Razorpay order' });
-    }
-  }
-});
+router.route('/').post(protect, addOrderItems);
 
 // @desc    Get logged in user orders
 // @route   GET /api/orders/myorders
 // @access  Private
-router.get('/myorders', protect, async (req, res) => {
-  const orders = await Order.find({ user: req.user._id });
-  res.json(orders);
-});
+router.route('/myorders').get(protect, getMyOrders);
 
 // @desc    Get order by ID
 // @route   GET /api/orders/:id
 // @access  Private
-router.get('/:id', protect, async (req, res) => {
-    const order = await Order.findById(req.params.id).populate(
-        'user',
-        'name email'
-    );
+router.route('/:id').get(protect, getOrderById);
 
-    if (order && (order.user._id.equals(req.user._id) || req.user.isAdmin)) {
-        res.json(order);
+// @desc    Update order to paid
+// @route   PUT /api/orders/:id/pay
+// @access  Private
+router.route('/:id/pay').put(protect, updateOrderToPaid);
+
+// @desc    Update order to delivered
+// @route   PUT /api/orders/:id/deliver
+// @access  Private/Admin
+router.route('/:id/deliver').put(protect, admin, updateOrderToDelivered);
+
+// @desc    Cancel an order
+// @route   POST /api/orders/:id/cancel
+// @access  Private
+router.route('/:id/cancel').post(protect, cancelOrder);
+
+// @desc    Get all orders
+// @route   GET /api/orders
+// @access  Private/Admin
+router.route('/').get(protect, admin, getOrders);
+
+// @desc    Create Razorpay order
+// @route   POST /api/orders/create-razorpay-order
+// @access  Private
+router.post('/create-razorpay-order', protect, async (req, res) => {
+  const { totalPrice, orderId } = req.body; // Get orderId from body
+
+  try {
+    const razorpayOrderOptions = {
+      amount: Number(totalPrice * 100), // amount in the smallest currency unit
+      currency: 'INR',
+      receipt: `receipt_order_${orderId}`, // Use Mongoose order ID as receipt
+    };
+
+    const razorpayOrder = await razorpayInstance.orders.create(razorpayOrderOptions);
+
+    // Find the Mongoose order and update it with the Razorpay order ID
+    const order = await Order.findById(orderId);
+    if (order) {
+      order.razorpayOrderId = razorpayOrder.id;
+      await order.save();
     } else {
-        res.status(404).json({ message: 'Order not found' });
+      return res.status(404).json({ message: 'Order not found in DB' });
     }
+
+    res.status(201).json({ razorpayOrderId: razorpayOrder.id });
+  } catch (error) {
+    console.error('Razorpay order creation failed:', error);
+    res.status(500).json({ message: 'Failed to create Razorpay order' });
+  }
 });
 
 // @desc    Verify payment and update order
 // @route   POST /api/orders/verify-payment
 // @access  Private
 router.post('/verify-payment', protect, async (req, res) => {
-  const { razorpay_order_id, razorpay_payment_id, razorpay_signature, orderItems, shippingAddress, paymentMethod, itemsPrice, taxPrice, shippingPrice, totalPrice } = req.body;
+  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
 
   const body = razorpay_order_id + "|" + razorpay_payment_id;
 
@@ -96,36 +88,31 @@ router.post('/verify-payment', protect, async (req, res) => {
   const isAuthentic = expectedSignature === razorpay_signature;
 
   if (isAuthentic) {
-    const order = new Order({
-      user: req.user._id,
-      orderItems: orderItems.map(x => ({
-        name: x.name,
-        qty: x.qty,
-        image: (Array.isArray(x.images) && x.images.length > 0) ? x.images[0] : '/images/sample.jpg',
-        price: x.price,
-        product: x._id,
-      })),
-      shippingAddress,
-      paymentMethod,
-      itemsPrice,
-      taxPrice,
-      shippingPrice,
-      totalPrice,
-      isPaid: true,
-      paidAt: Date.now(),
-      razorpay: {
+    const order = await Order.findOne({ razorpayOrderId: razorpay_order_id });
+
+    if (order) {
+      order.isPaid = true;
+      order.paidAt = Date.now();
+      order.paymentResult = {
+        id: razorpay_payment_id,
+        status: 'completed', // Razorpay doesn't provide a status directly here, assume completed
+        update_time: new Date().toISOString(),
+        email_address: req.user.email, // Assuming user is logged in
+      };
+      order.razorpay = {
         orderId: razorpay_order_id,
         paymentId: razorpay_payment_id,
         signature: razorpay_signature,
-      },
-    });
+      };
 
-    const createdOrder = await order.save();
-    res.status(201).json(createdOrder);
-
+      const updatedOrder = await order.save();
+      res.status(200).json(updatedOrder); // Return 200 OK for update
+    } else {
+      res.status(404).json({ message: 'Order not found for verification' });
+    }
   } else {
     res.status(400).json({ message: 'Invalid payment signature' });
   }
 });
 
-module.exports = router;
+export default router;

@@ -1,10 +1,10 @@
-const express = require('express');
+import express from 'express';
 const router = express.Router();
-const {
+import {
   getContactDetails,
   updateContactDetails,
-} = require('../controllers/contactDetailsController.js');
-const { protect, admin } = require('../middleware/authMiddleware.js');
+} from '../controllers/contactDetailsController.js';
+import { protect, admin } from '../middleware/authMiddleware.js';
 
 // Public route to get details
 router.route('/').get(getContactDetails);
@@ -12,4 +12,4 @@ router.route('/').get(getContactDetails);
 // Admin route to update details
 router.route('/').put(protect, admin, updateContactDetails);
 
-module.exports = router;
+export default router;

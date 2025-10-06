@@ -1,5 +1,5 @@
-const asyncHandler = require('express-async-handler');
-const Category = require('../models/categoryModel.js');
+import asyncHandler from 'express-async-handler';
+import Category from '../models/categoryModel.js';
 
 // @desc    Fetch all categories
 // @route   GET /api/admin/categories
@@ -62,18 +62,23 @@ const updateCategory = asyncHandler(async (req, res) => {
 // @route   DELETE /api/admin/categories/:id
 // @access  Private/Admin
 const deleteCategory = asyncHandler(async (req, res) => {
-  const category = await Category.findById(req.params.id);
+  try {
+    const category = await Category.findById(req.params.id);
 
-  if (category) {
-    await category.remove();
-    res.json({ message: 'Category removed' });
-  } else {
-    res.status(404);
-    throw new Error('Category not found');
+    if (category) {
+      await category.deleteOne();
+      res.json({ message: 'Category removed' });
+    } else {
+      res.status(404);
+      throw new Error('Category not found');
+    }
+  } catch (error) {
+    console.error('Error in deleteCategory:', error);
+    res.status(500).json({ message: 'Internal Server Error', error: error.message });
   }
 });
 
-module.exports = {
+export {
   getCategories,
   getCategoryById,
   createCategory,

@@ -51,7 +51,7 @@ const RegisterPage = () => {
       login(data);
       navigate('/');
     } catch (err) {
-      setError(err.response && err.response.data.message ? err.response.data.message : err.message);
+      setError(`User with email ${email} already exists`);
     }
   };
 
